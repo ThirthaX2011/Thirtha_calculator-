@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modern Calculator</title>
+<style>
+    body {
+        background-color: #1e1e1e;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        font-family: Arial, sans-serif;
+        margin: 0;
+    }
+    .calculator {
+        background: #2b2b2b;
+        border-radius: 15px;
+        padding: 20px;
+        width: 340px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        animation: fadeIn 0.5s ease-in-out;
+    }
+    @keyframes fadeIn {
+        from {opacity: 0; transform: scale(0.9);}
+        to {opacity: 1; transform: scale(1);}
+    }
+    .display {
+        background: #1e1e1e;
+        color: white;
+        font-size: 2rem;
+        padding: 15px;
+        border-radius: 10px;
+        text-align: right;
+        margin-bottom: 10px;
+        overflow-x: auto;
+    }
+    .buttons {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+    }
+    button {
+        padding: 20px;
+        font-size: 1.2rem;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: transform 0.1s, background 0.2s;
+        background: #3a3a3a;
+        color: white;
+    }
+    button:hover {
+        background: #4a4a4a;
+        transform: scale(1.05);
+    }
+    button:active {
+        transform: scale(0.95);
+    }
+    .operator {
+        background: #0078d4;
+    }
+    .operator:hover {
+        background: #1890ff;
+    }
+    .history {
+        margin-top: 15px;
+        background: #1e1e1e;
+        color: #ccc;
+        padding: 10px;
+        border-radius: 10px;
+        max-height: 100px;
+        overflow-y: auto;
+        font-size: 0.9rem;
+    }
+    .history button {
+        background: #a83232;
+        margin-top: 5px;
+        width: 100%;
+        padding: 5px;
+        font-size: 0.8rem;
+    }
+</style>
+</head>
+<body>
+<div class="calculator">
+    <div class="display" id="display">0</div>
+    <div class="buttons">
+        <button onclick="clearDisplay()">C</button>
+        <button onclick="backspace()">⌫</button>
+        <button onclick="append('%')">%</button>
+        <button class="operator" onclick="append('/')">÷</button>
+
+        <button onclick="append('7')">7</button>
+        <button onclick="append('8')">8</button>
+        <button onclick="append('9')">9</button>
+        <button class="operator" onclick="append('*')">×</button>
+
+        <button onclick="append('4')">4</button>
+        <button onclick="append('5')">5</button>
+        <button onclick="append('6')">6</button>
+        <button class="operator" onclick="append('-')">−</button>
+
+        <button onclick="append('1')">1</button>
+        <button onclick="append('2')">2</button>
+        <button onclick="append('3')">3</button>
+        <button class="operator" onclick="append('+')">+</button>
+
+        <button onclick="append('0')">0</button>
+        <button onclick="append('.')">.</button>
+        <button class="operator" onclick="calculate()">=</button>
+    </div>
+    <div class="history" id="history">
+        <strong>History:</strong><br>
+        <button onclick="clearHistory()">Clear History</button>
+    </div>
+</div>
+
+<script>
+    let display = document.getElementById("display");
+    let historyDiv = document.getElementById("history");
+    let historyList = [];
+
+    function append(value) {
+        if (display.innerText === "0" && value !== ".") {
+            display.innerText = value;
+        } else {
+            display.innerText += value;
+        }
+    }
+
+    function clearDisplay() {
+        display.innerText = "0";
+    }
+
+    function backspace() {
+        display.innerText = display.innerText.slice(0, -1) || "0";
+    }
+
+    function calculate() {
+        try {
+            let result = eval(display.innerText.replace(/÷/g, '/').replace(/×/g, '*'));
+            historyList.push(display.innerText + " = " + result);
+            updateHistory();
+            display.innerText = result;
+        } catch {
+            display.innerText = "Error";
+        }
+    }
+
+    function updateHistory() {
+        historyDiv.innerHTML = "<strong>History:</strong><br>" + historyList.join("<br>") + "<br><button onclick='clearHistory()'>Clear History</button>";
+    }
+
+    function clearHistory() {
+        historyList = [];
+        updateHistory();
+    }
+
+    document.addEventListener("keydown", function(event) {
+        if (!isNaN(event.key) || "+-*/.%".includes(event.key)) {
+            append(event.key);
+        } else if (event.key === "Enter") {
+            calculate();
+        } else if (event.key === "Backspace") {
+            backspace();
+        } else if (event.key.toLowerCase() === "c") {
+            clearDisplay();
+        }
+    });
+</script>
+</body>
+</html>
